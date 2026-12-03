@@ -1,5 +1,9 @@
 from fastapi import FastAPI
-from database_crud import product
+from models import product, ProductUpdate
+from database_crud import sessionlocal, engine
+import database_models
+
+database_models.Base.metadata.create_all(bind=engine)
 
 app=FastAPI()
 
@@ -45,4 +49,13 @@ def delete_products(id:int,product:product):
             del(products[i])
             return "product deleted sucessfully"
 
+    return "product not found"
+
+@app.patch("/product")
+def patch_product(id: int, product_update: ProductUpdate):
+    update_data = product_update.model_dump(exclude_unset=True)
+    for i in range(len(products)):
+        if products[i].id == id:
+            products[i] = products[i].model_copy(update=update_data)
+            return products[i]
     return "product not found"
